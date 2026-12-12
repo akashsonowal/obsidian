@@ -9,10 +9,10 @@ import { createInterface } from 'node:readline/promises';
 
 const DEFAULT_REPO = 'akashsonowal/obsidian';
 const DEFAULT_REF = 'main';
-const DEFAULT_TO = path.join(os.homedir(), '.agent', 'skills');
+const DEFAULT_TO = [path.join(os.homedir(), '.claude', 'skills'), path.join(os.homedir(), '.agents', 'skills')];
 
 function usage() {
-  console.log(`Skill Shelf — install community agent skills\n\nUsage:\n  skill-shelf list [--repo OWNER/REPO] [--ref BRANCH_OR_TAG]\n  skill-shelf install <category/name> [--to DIRECTORY] [--repo OWNER/REPO] [--ref BRANCH_OR_TAG] [--yes]\n  skill-shelf help\n\nOptions:\n  --repo OWNER/REPO  Public GitHub repository (or SKILL_SHELF_REPO)\n  --ref REF          Branch, tag, or commit (or SKILL_SHELF_REF)\n  --to DIRECTORY     Skills installation root (default: ~/.agent/skills)\n  --yes              Replace an existing installed skill without prompting`);
+  console.log(`Skill Shelf — install community agent skills\n\nUsage:\n  skill-shelf list [--repo OWNER/REPO] [--ref BRANCH_OR_TAG]\n  skill-shelf install <category/name> [--to DIRECTORY] [--repo OWNER/REPO] [--ref BRANCH_OR_TAG] [--yes]\n  skill-shelf help\n\nOptions:\n  --repo OWNER/REPO  Public GitHub repository (or SKILL_SHELF_REPO)\n  --ref REF          Branch, tag, or commit (or SKILL_SHELF_REF)\n  --to DIRECTORY     Skills installation root (default: ~/.claude/skills and ~/.agents/skills)\n  --yes              Replace an existing installed skill without prompting`);
 }
 
 function parseArgs(args) {
@@ -133,28 +133,30 @@ async function main() {
     }
 
     const source = path.resolve(skillsRoot, ...id.split('/'));
-    const root = path.resolve(options.to ?? DEFAULT_TO);
     if (!source.startsWith(`${path.resolve(skillsRoot)}${path.sep}`) || !(await hasSkill(source))) throw new Error(`Skill not found: ${id}`);
-    const target = path.resolve(root, id.split('/').at(-1));
-    if (target === root || !target.startsWith(`${root}${path.sep}`)) throw new Error('Invalid installation path');
-    await mkdir(root, { recursive: true });
-    let exists = false;
-    try { await stat(target); exists = true; } catch (error) { if (error.code !== 'ENOENT') throw error; }
-    if (exists && !options.yes && !(await confirmReplace(target))) { console.log('Cancelled.'); return; }
+    const roots = options.to ? [path.resolve(options.to)] : DEFAULT_TO;
+    for (const root of roots) {
+      const target = path.resolve(root, id.split('/').at(-1));
+      if (target === root || !target.startsWith(`${root}${path.sep}`)) throw new Error('Invalid installation path');
+      await mkdir(root, { recursive: true });
+      let exists = false;
+      try { await stat(target); exists = true; } catch (error) { if (error.code !== 'ENOENT') throw error; }
+      if (exists && !options.yes && !(await confirmReplace(target))) { console.log('Cancelled.'); continue; }
 
-    const staging = path.join(root, `.skill-shelf-${process.pid}-${Date.now()}`);
-    const backup = `${target}.skill-shelf-backup-${process.pid}`;
-    try {
-      await copyTree(source, staging);
-      if (exists) await rename(target, backup);
-      await rename(staging, target);
-      if (exists) await rm(backup, { recursive: true, force: true });
-    } catch (error) {
-      await rm(staging, { recursive: true, force: true });
-      try { await stat(backup); await rename(backup, target); } catch {}
-      throw error;
+      const staging = path.join(root, `.skill-shelf-${process.pid}-${Date.now()}`);
+      const backup = `${target}.skill-shelf-backup-${process.pid}`;
+      try {
+        await copyTree(source, staging);
+        if (exists) await rename(target, backup);
+        await rename(staging, target);
+        if (exists) await rm(backup, { recursive: true, force: true });
+      } catch (error) {
+        await rm(staging, { recursive: true, force: true });
+        try { await stat(backup); await rename(backup, target); } catch {}
+        throw error;
+      }
+      console.log(`Installed ${id} to ${target}`);
     }
-    console.log(`Installed ${id} to ${target}`);
   } finally {
     await rm(temp, { recursive: true, force: true });
   }

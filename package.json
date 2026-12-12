@@ -1,6 +1,6 @@
 {
   "name": "akashsonowal-obsidian-skills",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A free, community-contributed collection of agent skills with an installer CLI",
   "license": "MIT",
   "type": "module",

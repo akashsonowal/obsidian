@@ -25,9 +25,9 @@ Install a skill:
 npx --yes --registry=https://registry.npmjs.org/ akashsonowal-obsidian-skills install career/year-end-self-evaluation
 ```
 
-By default, the skill is copied to `~/.agent/skills/<skill-name>`. For example,
-the year-end review skill goes to `~/.agent/skills/year-end-self-evaluation`.
-Use `--to DIRECTORY` to choose a different skills directory:
+By default, the skill is copied to both `~/.claude/skills/<skill-name>` and
+`~/.agents/skills/<skill-name>`. Use `--to DIRECTORY` to install it to a different
+single skills directory:
 
 ```sh
 npx --yes --registry=https://registry.npmjs.org/ akashsonowal-obsidian-skills install career/year-end-self-evaluation --to ./skills
@@ -47,7 +47,7 @@ npx --yes --registry=https://registry.npmjs.org/ akashsonowal-obsidian-skills he
 
 - `--repo` chooses another public GitHub repository. Default: `akashsonowal/obsidian`.
 - `--ref` chooses a branch, tag, or commit. Default: `main`.
-- `--to` chooses the installation root. Default: `~/.agent/skills`.
+- `--to` chooses a single installation root. By default, skills are installed to both `~/.claude/skills` and `~/.agents/skills`.
 - `SKILL_SHELF_REPO` and `SKILL_SHELF_REF` can set the repository and ref defaults.
 
 ## Run from a checkout
