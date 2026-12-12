@@ -1,0 +1,24 @@
+{
+  "name": "akashsonowal-obsidian-skills",
+  "version": "1.0.0",
+  "description": "A free, community-contributed collection of agent skills with an installer CLI",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/akashsonowal/obsidian.git"
+  },
+  "homepage": "https://github.com/akashsonowal/obsidian#readme",
+  "files": [
+    "bin/skill-shelf.js"
+  ],
+  "bin": {
+    "skill-shelf": "./bin/skill-shelf.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "check": "node ./scripts/check-skills.js"
+  }
+}
